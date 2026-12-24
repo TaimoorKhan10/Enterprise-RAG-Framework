@@ -5,7 +5,7 @@ Evaluation metrics for RAG systems.
 import logging
 import re
 from typing import Dict, List, Optional, Any, Union, Tuple
-import numpy as np
+from math import log2
 from collections import Counter
 
 logger = logging.getLogger(__name__)
@@ -31,7 +31,7 @@ class RetrievalMetrics:
         Returns:
             Precision@k score
         """
-        if not retrieved_docs or not k:
+        if not retrieved_docs or k <= 0:
             return 0.0
 
         retrieved_k = retrieved_docs[:k]
@@ -55,14 +55,14 @@ class RetrievalMetrics:
         Returns:
             Recall@k score
         """
-        if not relevant_docs or not retrieved_docs:
+        if not relevant_docs or not retrieved_docs or k <= 0:
             return 0.0
 
         retrieved_k = retrieved_docs[:k]
 
         relevant_retrieved = set(retrieved_k).intersection(set(relevant_docs))
 
-        return len(relevant_retrieved) / len(relevant_docs)
+        return len(relevant_retrieved) / len(set(relevant_docs))
 
     @staticmethod
     def mean_reciprocal_rank(
@@ -101,28 +101,21 @@ class RetrievalMetrics:
         Returns:
             NDCG@k score
         """
-        if not relevant_docs or not retrieved_docs:
+        if not relevant_docs or not retrieved_docs or k <= 0:
             return 0.0
 
         retrieved_k = retrieved_docs[:k]
 
-        # Calculate DCG
-        dcg = 0
+        # Repeated hits still consume rank positions but earn relevance once.
+        relevant = set(relevant_docs)
+        ideal = sum(1 / log2(i + 2) for i in range(min(k, len(relevant))))
+        dcg = 0.0
         for i, doc_id in enumerate(retrieved_k):
-            if doc_id in relevant_docs:
-                # Relevance is binary in this case (1 if relevant, 0 if not)
-                rel = 1
-                dcg += rel / np.log2(i + 2)  # +2 because i is 0-indexed
+            if doc_id in relevant:
+                dcg += 1 / log2(i + 2)
+                relevant.remove(doc_id)
 
-        # Calculate ideal DCG
-        idcg = 0
-        for i in range(min(len(relevant_docs), k)):
-            idcg += 1 / np.log2(i + 2)
-
-        if idcg == 0:
-            return 0.0
-
-        return dcg / idcg
+        return dcg / ideal
 
 
 class AnswerMetrics:

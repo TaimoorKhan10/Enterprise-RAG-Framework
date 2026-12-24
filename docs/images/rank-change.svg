@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="336" viewBox="0 0 920 336" role="img" aria-labelledby="title desc">
+  <title id="title">Mean recall stays at 75 percent as one query fails and another recovers</title>
+  <desc id="desc">Four synthetic queries at cutoff three. Refund policy falls from rank one to four. Address change gains a relevant result at rank one. Two other queries stay unchanged.</desc>
+  <rect width="920" height="336" rx="14" fill="#f4f5f0"/>
+  <g font-family="system-ui, sans-serif" fill="#18251e">
+    <text x="30" y="42" font-size="24" font-weight="bold">Recall@3 held at 75%. Which query broke?</text>
+    <text x="890" y="40" text-anchor="end" font-size="14" fill="#4b6357">4 synthetic queries</text>
+    <g font-size="13" fill="#4b6357" font-weight="600" letter-spacing="1.4">
+      <text x="30" y="86">QUERY</text>
+      <text x="322" y="86">BEFORE</text>
+      <text x="520" y="86">AFTER</text>
+      <text x="708" y="86">TOP 3</text>
+    </g>
+    <path stroke="#d3dcd3" d="M30 100H890M30 148H890M30 196H890M30 244H890M30 292H890"/>
+    <g font-size="18">
+      <text x="30" y="130">Refund window</text>
+      <text x="30" y="178">Change address</text>
+      <text x="30" y="226">Missing package</text>
+      <text x="30" y="274">Cancel order</text>
+    </g>
+    <g fill="none" stroke="#dbe2da" stroke-width="20" stroke-dasharray="40 6">
+      <path d="M323 124h132M323 172h132M323 220h132M323 268h132M520 124h132M520 172h132M520 220h132M520 268h132"/>
+    </g>
+    <g stroke-width="20" fill="none">
+      <path d="M323 124h40" stroke="#bb463a"/>
+      <path d="M520 172h40" stroke="#067458"/>
+      <path d="M369 220h40M566 220h40M323 268h40M520 268h40" stroke="#586d76"/>
+    </g>
+    <g font-size="16" font-weight="600">
+      <text x="708" y="130" fill="#ad3228">Lost · rank 4</text>
+      <text x="708" y="178" fill="#006647">Gained · rank 1</text>
+      <text x="708" y="226" fill="#495e64">Held · rank 2</text>
+      <text x="708" y="274" fill="#495e64">Held · rank 1</text>
+    </g>
+    <text x="30" y="319" font-size="15" fill="#455e51">Each block is a rank. The colored block marks the relevant document.</text>
+  </g>
+</svg>

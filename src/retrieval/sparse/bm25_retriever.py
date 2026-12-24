@@ -9,7 +9,7 @@ import pickle
 import os
 from typing import Dict, List, Optional, Any, Set, Tuple
 import uuid
-import numpy as np
+from math import log1p
 
 logger = logging.getLogger(__name__)
 
@@ -206,6 +206,10 @@ class BM25Retriever:
             # Tokenize text
             tokens = self._tokenize(text)
 
+            # Re-indexing a stable document ID replaces its previous term counts.
+            if doc_id in self.documents:
+                self._remove_terms(doc_id)
+
             # Update document frequencies
             token_freqs = {}
             for token in tokens:
@@ -293,7 +297,7 @@ class BM25Retriever:
         Returns:
             List of document dictionaries with text, metadata, and relevance scores
         """
-        if not self.total_docs:
+        if not self.total_docs or not self.average_doc_length:
             logger.warning("Empty BM25 index, no documents to search")
             return []
 
@@ -363,9 +367,11 @@ class BM25Retriever:
 
             # Get term frequency in document
             tf = token_freqs.get(token, 0)
+            if not tf:
+                continue
 
             # Calculate IDF
-            idf = np.log(1 + (self.total_docs - df + 0.5) / (df + 0.5))
+            idf = log1p((self.total_docs - df + 0.5) / (df + 0.5))
 
             # Calculate term score with smoothing
             numerator = tf * (self.k1 + 1)
@@ -447,6 +453,13 @@ class BM25Retriever:
 
         return filtered_ids
 
+    def _remove_terms(self, doc_id: str) -> None:
+        for token in self.documents[doc_id]["token_freqs"]:
+            self.doc_freqs[token] -= 1
+            if self.doc_freqs[token] == 0:
+                del self.doc_freqs[token]
+                self.all_tokens.discard(token)
+
     def delete_documents(self, document_ids: List[str]) -> None:
         """
         Delete documents from the BM25 index.
@@ -461,18 +474,7 @@ class BM25Retriever:
             if doc_id not in self.documents:
                 continue
 
-            # Get document info
-            doc_info = self.documents[doc_id]
-            token_freqs = doc_info["token_freqs"]
-
-            # Update document frequencies
-            for token, freq in token_freqs.items():
-                if token in self.doc_freqs:
-                    self.doc_freqs[token] -= 1
-
-                    # Remove token from doc_freqs if frequency becomes 0
-                    if self.doc_freqs[token] == 0:
-                        del self.doc_freqs[token]
+            self._remove_terms(doc_id)
 
             # Remove document length
             if doc_id in self.doc_lengths:

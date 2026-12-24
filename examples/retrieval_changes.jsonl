@@ -1,0 +1,4 @@
+{"id":"refund-window","relevant":["refund-v3"],"before":["refund-v3","returns","faq"],"after":["refund-v1","returns","faq","refund-v3"]}
+{"id":"change-address","relevant":["address"],"before":["tracking","billing","faq"],"after":["address","tracking","billing"]}
+{"id":"missing-package","relevant":["carrier"],"before":["tracking","carrier"],"after":["tracking","carrier"]}
+{"id":"cancel-order","relevant":["cancel"],"before":["cancel","faq"],"after":["cancel","returns"]}

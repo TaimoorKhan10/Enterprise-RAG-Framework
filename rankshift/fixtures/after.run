@@ -1,0 +1,9 @@
+request-limit Q0 api-v1 1 0.96 new
+request-limit Q0 glossary 2 0.82 new
+request-limit Q0 examples 3 0.42 new
+request-limit Q0 api-v3 4 0.33 new
+timeout Q0 retry-guide 1 0.77 new
+timeout Q0 glossary 2 0.69 new
+streaming Q0 glossary 1 0.81 new
+streaming Q0 ws-protocol 2 0.76 new
+pagination Q0 cursor-guide 1 0.92 new

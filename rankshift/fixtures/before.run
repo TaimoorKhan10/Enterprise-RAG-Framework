@@ -1,0 +1,9 @@
+request-limit Q0 api-v3 1 0.96 base
+request-limit Q0 api-v1 2 0.82 base
+request-limit Q0 glossary 3 0.42 base
+timeout Q0 api-v1 1 0.71 base
+timeout Q0 glossary 2 0.69 base
+timeout Q0 api-v3 3 0.55 base
+streaming Q0 glossary 1 0.81 base
+streaming Q0 ws-protocol 2 0.76 base
+pagination Q0 offset-guide 1 0.91 base

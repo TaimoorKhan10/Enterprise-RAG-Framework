@@ -2,9 +2,23 @@
 
 **Find the queries that got worse after a retrieval change.** Compare two sets of ranked document IDs before switching an embedding model, reranker or chunking strategy. The comparison runs locally using Python 3.10+ and the standard library.
 
-![Recall at three stays at 75 percent. One query loses the refund policy and another gains the address guide.](docs/images/rank-change.svg)
+## Rankshift
+
+[**Open the interactive report**](https://runspan.publicmug1.chatgpt.site/rankshift.html)
+
+[Rankshift](rankshift/) reads scored TREC-style runs and BEIR-style judgments. Generate a filterable HTML report with no model or server. In the synthetic API documentation example, all three averages stay flat while one query loses its best result and another swaps two relevant guides.
+
+```bash
+git clone https://github.com/TaimoorKhan10/Enterprise-RAG-Framework.git
+cd Enterprise-RAG-Framework
+python -S -m rankshift --demo --html review.html
+```
+
+Open `review.html` and switch between **Regressions** and **Lost evidence**. [Use your own run files](rankshift/#bring-two-run-files) or [compare paired JSONL](#compare-your-own-retrieval-runs).
 
 ## Reproduce a hidden regression
+
+![Recall at three stays at 75 percent. One query loses the refund policy and another gains the address guide.](docs/images/rank-change.svg)
 
 ```bash
 git clone https://github.com/TaimoorKhan10/Enterprise-RAG-Framework.git

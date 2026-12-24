@@ -1,0 +1,7 @@
+query-id	corpus-id	score
+request-limit	api-v3	1
+request-limit	api-v1	0
+timeout	retry-guide	1
+streaming	ws-protocol	1
+pagination	cursor-guide	1
+pagination	offset-guide	1

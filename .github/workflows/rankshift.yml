@@ -1,0 +1,26 @@
+name: Retrieval checks
+on:
+  push:
+    branches: [master]
+    paths: ['rankshift/**', 'src/evaluation/**', 'src/retrieval/sparse/**', 'tests/test_retrieval_compare.py', '.github/workflows/rankshift.yml']
+  pull_request:
+    paths: ['rankshift/**', 'src/evaluation/**', 'src/retrieval/sparse/**', 'tests/test_retrieval_compare.py', '.github/workflows/rankshift.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -S -m unittest rankshift.test_rankshift -v
+      - run: python -S -m unittest discover -s tests -p test_retrieval_compare.py -v
+      - run: python -S -m rankshift --demo --html review.html

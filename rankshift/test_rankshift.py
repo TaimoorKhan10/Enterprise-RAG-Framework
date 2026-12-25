@@ -101,3 +101,38 @@ class CommandTests(unittest.TestCase):
     def test_invalid_usage(self):
         for args in ([], ["--demo","path"], ["--k","0","--demo"], ["unknown"]):
             self.assertEqual(self.invoke(*args)[0], 2)
+
+    def test_flat_swap_and_selective_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            qrels, old, new, required = [Path(d) / name for name in ("qrels", "old", "new", "required")]
+            qrels.write_text("q 0 a 1\nq 0 b 1\nq 0 c 0")
+            old.write_text("q Q0 a 1 10 old")
+            new.write_text("q Q0 b 1 10 new\nq Q0 a 2 7 new")
+            args = (qrels, old, new, "--k", 1)
+            self.assertEqual(self.invoke(*args, "--fail-on-regression")[0], 0)
+            self.assertEqual(self.invoke(*args, "--fail-on-loss")[0], 1)
+            required.write_text("q b")
+            self.assertEqual(self.invoke(*args, "--require-evidence", required)[0], 0)
+            required.write_text("q a")
+            code, raw, _ = self.invoke(*args, "--require-evidence", required, "--json")
+            self.assertEqual(code, 1)
+            result = json.loads(raw)
+            self.assertEqual(result["lost_pairs"], 1)
+            self.assertEqual(result["cases"][0]["missing_required"], ["a"])
+            self.assertEqual(self.invoke(qrels, old, new, "--k", 2, "--require-evidence", required,
+                                         "--fail-on-loss")[0], 0)
+            for invalid in ("", "q", "q a 1", "q a\nq a", "z a", "q c", "q unknown"):
+                required.write_text(invalid)
+                self.assertEqual(self.invoke(*args, "--require-evidence", required)[0], 2)
+
+    def test_evidence_missing_from_both_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            qrels, run, required, page = [Path(d) / name for name in ("qrels", "run", "required", "r.html")]
+            qrels.write_text("q 0 <doc> 1\na 0 x 1")
+            run.write_text("a Q0 x 1 1 run")
+            required.write_text("q <doc>")
+            code, out, _ = self.invoke(qrels, run, run, "--html", page, "--require-evidence", required)
+            self.assertEqual(code, 1)
+            self.assertIn("q  missing <doc>", out)
+            self.assertIn("&lt;doc&gt;", page.read_text(encoding="utf-8"))
+            self.assertNotIn("<doc>", page.read_text(encoding="utf-8"))

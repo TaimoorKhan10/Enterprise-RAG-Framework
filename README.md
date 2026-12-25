@@ -14,7 +14,7 @@ cd Enterprise-RAG-Framework
 python -S -m rankshift --demo --html review.html
 ```
 
-Open `review.html` and switch between **Regressions** and **Lost evidence**. [Use your own run files](rankshift/#bring-two-run-files) or [compare paired JSONL](#compare-your-own-retrieval-runs).
+Open `review.html` and switch between **Regressions** and **Lost evidence**. [Gate lost evidence in GitHub Actions](rankshift/#protect-evidence-in-ci) or [use your own run files](rankshift/#bring-two-run-files). You can also [compare paired JSONL](#compare-your-own-retrieval-runs).
 
 ## Reproduce a hidden regression
 

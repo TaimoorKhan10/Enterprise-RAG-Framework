@@ -2,9 +2,9 @@ name: Retrieval checks
 on:
   push:
     branches: [master]
-    paths: ['rankshift/**', 'src/evaluation/**', 'src/retrieval/sparse/**', 'tests/test_retrieval_compare.py', '.github/workflows/rankshift.yml']
+    paths: ['action.yml', 'rankshift/**', 'src/evaluation/**', 'src/retrieval/sparse/**', 'tests/test_retrieval_compare.py', '.github/workflows/rankshift.yml']
   pull_request:
-    paths: ['rankshift/**', 'src/evaluation/**', 'src/retrieval/sparse/**', 'tests/test_retrieval_compare.py', '.github/workflows/rankshift.yml']
+    paths: ['action.yml', 'rankshift/**', 'src/evaluation/**', 'src/retrieval/sparse/**', 'tests/test_retrieval_compare.py', '.github/workflows/rankshift.yml']
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,20 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python -S -m unittest rankshift.test_rankshift -v
+      - run: python -S -m unittest rankshift.test_rankshift rankshift.test_action -v
       - run: python -S -m unittest discover -s tests -p test_retrieval_compare.py -v
       - run: python -S -m rankshift --demo --html review.html
+      - name: Compare the bundled runs in report mode
+        id: review
+        uses: ./
+        with:
+          qrels: rankshift/fixtures/qrels.tsv
+          baseline: rankshift/fixtures/before.run
+          candidate: rankshift/fixtures/after.run
+          fail-on: none
+      - name: Check composite action outputs
+        env:
+          QUERIES: ${{ steps.review.outputs.queries }}
+          REGRESSIONS: ${{ steps.review.outputs.regressions }}
+          LOSSES: ${{ steps.review.outputs.lost-pairs }}
+        run: test "$QUERIES/$REGRESSIONS/$LOSSES" = 4/1/2

@@ -77,3 +77,20 @@ def paired(labels, before, after):
     for q in sorted(labels):
         yield {"id": q, "relevant": sorted(labels[q]),
                "before": before.get(q, []), "after": after.get(q, [])}
+
+
+def evidence(lines, labels):
+    """Read a nonempty subset of positive judgments required in the candidate."""
+    required = defaultdict(set)
+    for number, fields in _rows(lines):
+        if len(fields) != 2:
+            raise ValueError(f"line {number}: expected query and document IDs")
+        query, doc = fields
+        if doc not in labels.get(query, ()):
+            raise ValueError(f"line {number}: evidence requires a positive judgment")
+        if doc in required[query]:
+            raise ValueError(f"line {number}: repeated evidence pair")
+        required[query].add(doc)
+    if not required:
+        raise ValueError("no required evidence")
+    return dict(required)

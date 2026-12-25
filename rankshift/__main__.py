@@ -5,17 +5,9 @@ import json
 from pathlib import Path
 import sys
 
-from src.evaluation.compare import compare, render
-from .inputs import judgments, paired, ranking
+from src.evaluation.compare import render
+from .checks import blocked, evaluate
 from .report import html
-
-
-def read(path, parser, *args):
-    try:
-        with path.open(encoding="utf-8-sig") as stream:
-            return parser(stream, *args)
-    except (OSError, ValueError) as exc:
-        raise ValueError(f"{path.name}: {exc}") from exc
 
 
 def main(argv=None):
@@ -27,6 +19,10 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--fail-on-regression", action="store_true")
     parser.add_argument("--require-complete", action="store_true", help="reject missing query rankings")
+    parser.add_argument("--fail-on-loss", action="store_true",
+                        help="exit 1 when a relevant document leaves the top k")
+    parser.add_argument("--require-evidence", type=Path, metavar="FILE",
+                        help="require these query/document pairs in the candidate top k")
     args = parser.parse_args(argv)
     if args.demo and not args.files:
         files = [Path(__file__).parent / "fixtures" / f for f in ("qrels.tsv", "before.run", "after.run")]
@@ -35,13 +31,8 @@ def main(argv=None):
     else:
         parser.error("provide --demo or exactly three files")
     try:
-        labels = read(files[0], judgments)
-        before, after = (read(path, ranking, labels) for path in files[1:])
-        missing = {"before": len(labels)-len(before), "after": len(labels)-len(after)}
-        if args.require_complete and any(missing.values()):
-            raise ValueError("missing rankings for judged queries")
-        report = compare(paired(labels, before, after), args.k)
-        report["missing"] = missing
+        report = evaluate(files, args.k, args.require_complete, args.require_evidence)
+        missing = report["missing"]
         report["demo"] = args.demo
         if args.html:
             with args.html.open("x", encoding="utf-8") as output:
@@ -51,7 +42,12 @@ def main(argv=None):
     if any(missing.values()):
         print(f"Missing rankings counted as misses: {missing}", file=sys.stderr)
     print(json.dumps(report, ensure_ascii=True) if args.json else render(report))
-    return int(args.fail_on_regression and report["regressions"] > 0)
+    if not args.json and args.require_evidence:
+        print(f"Missing required pairs: {report['missing_required']}")
+        for case in report["cases"]:
+            if case["missing_required"]:
+                print(f"{case['id']}  missing {', '.join(case['missing_required'])}")
+    return int(blocked(report, regression=args.fail_on_regression, loss=args.fail_on_loss))
 
 
 if __name__ == "__main__":

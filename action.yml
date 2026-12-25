@@ -1,0 +1,57 @@
+name: Rankshift
+description: Check paired retrieval runs for metric regressions and lost evidence
+inputs:
+  qrels:
+    description: Positive and negative judgments, relative to the workspace
+    required: true
+  baseline:
+    description: Baseline six-column TREC run
+    required: true
+  candidate:
+    description: Candidate six-column TREC run
+    required: true
+  k:
+    description: Positive cutoff rank
+    default: '3'
+  fail-on:
+    description: Gate on regression, loss, either or none
+    default: regression
+  require-complete:
+    description: Reject runs with missing queries
+    default: 'true'
+  require-evidence:
+    description: Optional file of required query/document pairs, enforced independently of fail-on
+    default: ''
+outputs:
+  queries:
+    description: Judged queries
+    value: ${{ steps.check.outputs.queries }}
+  regressions:
+    description: Queries with a metric decline
+    value: ${{ steps.check.outputs.regressions }}
+  lost-pairs:
+    description: Relevant query/document pairs lost from the top k
+    value: ${{ steps.check.outputs.lost-pairs }}
+  missing-required:
+    description: Required pairs absent from the candidate top k
+    value: ${{ steps.check.outputs.missing-required }}
+  missing-baseline:
+    description: Judged queries absent from the baseline
+    value: ${{ steps.check.outputs.missing-baseline }}
+  missing-candidate:
+    description: Judged queries absent from the candidate
+    value: ${{ steps.check.outputs.missing-candidate }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        RS_QRELS: ${{ inputs.qrels }}
+        RS_BASELINE: ${{ inputs.baseline }}
+        RS_CANDIDATE: ${{ inputs.candidate }}
+        RS_POLICY: ${{ inputs.fail-on }}
+        RS_COMPLETE: ${{ inputs.require-complete }}
+        RS_EVIDENCE: ${{ inputs.require-evidence }}
+        RS_K: ${{ inputs.k }}
+      run: python -I -S "$GITHUB_ACTION_PATH/rankshift/action.py"
